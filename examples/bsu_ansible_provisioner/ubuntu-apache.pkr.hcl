@@ -15,6 +15,7 @@ packer {
 variable "region" {
   description = "Outscale region to deploy the instance"
   type        = string
+  default     = env("OSC_REGION")
 }
 
 variable "new_omi_name" {
@@ -79,6 +80,7 @@ build {
   # Run an Ansible Playbook to Install Apache
   provisioner "ansible" {
     playbook_file = "./ansible/playbook.yml" # Path to the Ansible playbook
+    user          = var.ssh_username
   }
 
   provisioner "shell-local" {

@@ -2,7 +2,6 @@ package common
 
 import (
 	"context"
-	"errors"
 	"fmt"
 
 	"github.com/hashicorp/packer-plugin-sdk/multistep"
@@ -71,18 +70,8 @@ func (s *StepStopBSUBackedVm) Run(
 
 	// Wait for the vm to actually stop
 	ui.Say("Waiting for the vm to stop...")
-	switch vm.VmInitiatedShutdownBehavior {
-	case StopShutdownBehavior:
-		err = waitUntilOscVmStopped(ctx, oscconn, vm.VmId)
-	case TerminateShutdownBehavior:
-		err = waitUntilOscVmDeleted(ctx, oscconn, vm.VmId)
-	default:
-		err := errors.New("wrong value for the shutdown behavior")
-		state.Put("error", err)
-		ui.Error(err.Error())
-		return multistep.ActionHalt
-	}
 
+	err = waitUntilOscVmStopped(ctx, oscconn, vm.VmId)
 	if err != nil {
 		err := fmt.Errorf("error waiting for vm to stop: %w", err)
 		state.Put("error", err)

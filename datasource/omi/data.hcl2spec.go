@@ -30,6 +30,7 @@ type FlatConfig struct {
 	Token                 *string                `mapstructure:"token" cty:"token" hcl:"token"`
 	X509certPath          *string                `mapstructure:"x509_cert_path" cty:"x509_cert_path" hcl:"x509_cert_path"`
 	X509keyPath           *string                `mapstructure:"x509_key_path" cty:"x509_key_path" hcl:"x509_key_path"`
+	Sanitize              *bool                  `mapstructure:"sanitize" cty:"sanitize" hcl:"sanitize"`
 	Filters               map[string]string      `cty:"filters" hcl:"filters"`
 	Filter                []config.FlatNameValue `cty:"filter" hcl:"filter"`
 	Owners                []string               `cty:"owners" hcl:"owners"`
@@ -67,6 +68,7 @@ func (*FlatConfig) HCL2Spec() map[string]hcldec.Spec {
 		"token":                      &hcldec.AttrSpec{Name: "token", Type: cty.String, Required: false},
 		"x509_cert_path":             &hcldec.AttrSpec{Name: "x509_cert_path", Type: cty.String, Required: false},
 		"x509_key_path":              &hcldec.AttrSpec{Name: "x509_key_path", Type: cty.String, Required: false},
+		"sanitize":                   &hcldec.AttrSpec{Name: "sanitize", Type: cty.Bool, Required: false},
 		"filters":                    &hcldec.AttrSpec{Name: "filters", Type: cty.Map(cty.String), Required: false},
 		"filter":                     &hcldec.BlockListSpec{TypeName: "filter", Nested: hcldec.ObjectSpec((*config.FlatNameValue)(nil).HCL2Spec())},
 		"owners":                     &hcldec.AttrSpec{Name: "owners", Type: cty.List(cty.String), Required: false},

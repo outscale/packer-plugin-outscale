@@ -140,6 +140,8 @@ builder.
   volumes that are _launched_ to create the OMI. These tags are _not_ applied
   to the resulting OMIS unless they're duplicated in `tags`. Both legacy JSON templates and HCL2 templates are supported. See [Packer templates](/packer/docs/templates). See [Build template data](#build-template-data) for the contextual variables available to the legacy JSON template engine.
 
+- `sanitize` (boolean) - Redacts sensitive data and personally identifiable information (PII) from OUTSCALE SDK logs. Defaults to `true`.
+
 - `security_group_id` (string) - The ID (_not_ the name) of the security
   group to assign to the VM. By default this is not set and Packer will
   automatically create a new temporary security group to allow SSH access.

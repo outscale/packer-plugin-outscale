@@ -6,6 +6,7 @@ import (
 	"log"
 	"os"
 
+	"github.com/hashicorp/packer-plugin-sdk/template/config"
 	"github.com/hashicorp/packer-plugin-sdk/template/interpolate"
 	"github.com/outscale/osc-sdk-go/v3/pkg/options"
 	oscgo "github.com/outscale/osc-sdk-go/v3/pkg/osc"
@@ -14,17 +15,18 @@ import (
 
 // AccessConfig is for common configuration related to Outscale API access
 type AccessConfig struct {
-	AccessKey             string `mapstructure:"access_key"`
-	CustomEndpointOAPI    string `mapstructure:"custom_endpoint_oapi"`
-	InsecureSkipTLSVerify bool   `mapstructure:"insecure_skip_tls_verify"`
-	MFACode               string `mapstructure:"mfa_code"`
-	ProfileName           string `mapstructure:"profile"`
-	RawRegion             string `mapstructure:"region"`
-	SecretKey             string `mapstructure:"secret_key"`
-	SkipMetadataApiCheck  bool   `mapstructure:"skip_metadata_api_check"`
-	Token                 string `mapstructure:"token"`
-	X509certPath          string `mapstructure:"x509_cert_path"`
-	X509keyPath           string `mapstructure:"x509_key_path"`
+	AccessKey             string         `mapstructure:"access_key"`
+	CustomEndpointOAPI    string         `mapstructure:"custom_endpoint_oapi"`
+	InsecureSkipTLSVerify bool           `mapstructure:"insecure_skip_tls_verify"`
+	MFACode               string         `mapstructure:"mfa_code"`
+	ProfileName           string         `mapstructure:"profile"`
+	RawRegion             string         `mapstructure:"region"`
+	SecretKey             string         `mapstructure:"secret_key"`
+	SkipMetadataApiCheck  bool           `mapstructure:"skip_metadata_api_check"`
+	Token                 string         `mapstructure:"token"`
+	X509certPath          string         `mapstructure:"x509_cert_path"`
+	X509keyPath           string         `mapstructure:"x509_key_path"`
+	Sanitize              config.Trilean `mapstructure:"sanitize"`
 }
 
 type OscClient struct {
@@ -100,7 +102,7 @@ func (c *AccessConfig) NewOSCClient() (*OscClient, error) {
 		return nil, fmt.Errorf("new profile: %w", err)
 	}
 
-	client, err := oscgo.NewClient(profile, options.WithLogging(newLogger()))
+	client, err := oscgo.NewClient(profile, options.WithLogging(newLogger(c.Sanitize.True())))
 	if err != nil {
 		return nil, fmt.Errorf("new client: %w", err)
 	}
@@ -121,6 +123,10 @@ func (c *AccessConfig) Prepare(ctx *interpolate.Context) []error {
 	if (len(c.AccessKey) > 0) != (len(c.SecretKey) > 0) {
 		errs = append(errs,
 			errors.New("`access_key` and `secret_key` must both be either set or not set. "))
+	}
+
+	if c.Sanitize == config.TriUnset {
+		c.Sanitize = config.TriTrue
 	}
 
 	return errs

@@ -202,6 +202,8 @@ each category, the available configuration keys are alphabetized.
 - `root_volume_tags` (object of key/value strings) - Tags to apply to the
   volumes that are _launched_. Both legacy JSON templates and HCL2 templates are supported. See [Packer templates](/packer/docs/templates). See [Build template data](#build-template-data) for the contextual variables available to the legacy JSON template engine.
 
+- `sanitize` (boolean) - Redacts sensitive data and personally identifiable information (PII) from OUTSCALE SDK logs. Defaults to `true`.
+
 - `skip_region_validation` (boolean) - Set to true if you want to skip
   validation of the region configuration option. Default `false`.
 

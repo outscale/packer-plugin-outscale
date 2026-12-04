@@ -9,22 +9,39 @@ import (
 	"net/http"
 	"strings"
 	"time"
+
+	"github.com/outscale/goutils/sdk/sanitize"
 )
 
-type Logger struct{}
+type Logger struct {
+	sanitize bool
+}
 
-func newLogger() *Logger {
-	return &Logger{}
+func newLogger(sanitize bool) *Logger {
+	return &Logger{
+		sanitize: sanitize,
+	}
 }
 
 func (l *Logger) RequestHttp(_ context.Context, req *http.Request) {
 	body := ""
 
 	if req.GetBody != nil {
-		bodyReader, err := req.GetBody()
-		if err == nil {
-			bodyBytes, _ := io.ReadAll(bodyReader)
-			if len(bodyBytes) > 0 {
+		var bodyReader io.ReadCloser
+		var err error
+
+		if l.sanitize {
+			req = sanitize.HTTPRequest(req)
+			bodyReader = req.Body
+		} else {
+			bodyReader, err = req.GetBody()
+		}
+
+		if err == nil && bodyReader != nil {
+			bodyBytes, readErr := io.ReadAll(bodyReader)
+			defer bodyReader.Close() //nolint:errcheck
+
+			if readErr == nil && len(bodyBytes) > 0 {
 				body = prettyJSON(bodyBytes)
 			}
 		}
@@ -34,11 +51,15 @@ func (l *Logger) RequestHttp(_ context.Context, req *http.Request) {
 }
 
 func (l *Logger) ResponseHttp(_ context.Context, resp *http.Response, d time.Duration) {
+	if l.sanitize {
+		resp = sanitize.HTTPResponse(resp)
+	}
+	defer resp.Body.Close() //nolint:errcheck
+
 	bodyBytes, _ := io.ReadAll(resp.Body)
 	resp.Body = io.NopCloser(bytes.NewBuffer(bodyBytes))
 
 	body := ""
-
 	if len(bodyBytes) > 0 {
 		body = prettyJSON(bodyBytes)
 	}
@@ -76,7 +97,12 @@ func (l *Logger) Response(_ context.Context, resp any) {
 }
 
 func (l *Logger) Error(_ context.Context, err error) {
-	log.Printf("[ERROR] SDK error: %s", err)
+	errMsg := err.Error()
+	if l.sanitize {
+		errMsg = sanitize.String(errMsg)
+	}
+
+	log.Printf("[ERROR] SDK error: %s", errMsg)
 }
 
 func prettyJSON(body []byte) string {

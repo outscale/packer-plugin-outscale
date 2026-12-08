@@ -5,7 +5,7 @@ import (
 	"fmt"
 
 	"github.com/hashicorp/packer-plugin-sdk/template/interpolate"
-	oscgo "github.com/outscale/osc-sdk-go/v3/pkg/osc"
+	oscgo "github.com/outscale/osc-sdk-go/services/osc/v3"
 )
 
 // BlockDevice

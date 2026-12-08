@@ -11,7 +11,7 @@ import (
 	packersdk "github.com/hashicorp/packer-plugin-sdk/packer"
 	"github.com/hashicorp/packer-plugin-sdk/uuid"
 	"github.com/outscale/goutils/sdk/ptr"
-	oscgo "github.com/outscale/osc-sdk-go/v3/pkg/osc"
+	oscgo "github.com/outscale/osc-sdk-go/services/osc/v3"
 )
 
 type StepSecurityGroup struct {
@@ -29,7 +29,7 @@ func (s *StepSecurityGroup) Run(
 ) multistep.StepAction {
 	var (
 		ui    = state.Get("ui").(packersdk.Ui)
-		conn  = state.Get("osc").(*OscClient)
+		conn  = state.Get("osc").(*Client)
 		netID = state.Get("net_id").(string)
 	)
 
@@ -158,7 +158,7 @@ func (s *StepSecurityGroup) Cleanup(state multistep.StateBag) {
 
 	var (
 		ui   = state.Get("ui").(packersdk.Ui)
-		conn = state.Get("osc").(*OscClient)
+		conn = state.Get("osc").(*Client)
 	)
 
 	ui.Say("Deleting temporary security group...")

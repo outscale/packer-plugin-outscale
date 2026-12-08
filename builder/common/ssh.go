@@ -7,7 +7,7 @@ import (
 	"time"
 
 	"github.com/hashicorp/packer-plugin-sdk/multistep"
-	oscgo "github.com/outscale/osc-sdk-go/v3/pkg/osc"
+	oscgo "github.com/outscale/osc-sdk-go/services/osc/v3"
 )
 
 // modified in tests
@@ -23,7 +23,7 @@ func isNotEmpty(v *string) bool {
 
 // SSHHost returns a function that can be given to the SSH communicator
 // for determining the SSH address based on the vm DNS name.
-func SSHHost(ctx context.Context, conn *OscClient, sshInterface string) func(multistep.StateBag) (string, error) {
+func SSHHost(ctx context.Context, conn *Client, sshInterface string) func(multistep.StateBag) (string, error) {
 	return func(state multistep.StateBag) (string, error) {
 		const tries = 2
 		// <= with current structure to check result of describing `tries` times

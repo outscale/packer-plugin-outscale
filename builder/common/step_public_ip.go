@@ -7,7 +7,7 @@ import (
 	"github.com/hashicorp/packer-plugin-sdk/communicator"
 	"github.com/hashicorp/packer-plugin-sdk/multistep"
 	packersdk "github.com/hashicorp/packer-plugin-sdk/packer"
-	oscgo "github.com/outscale/osc-sdk-go/v3/pkg/osc"
+	oscgo "github.com/outscale/osc-sdk-go/services/osc/v3"
 )
 
 type StepPublicIp struct {
@@ -22,7 +22,7 @@ type StepPublicIp struct {
 func (s *StepPublicIp) Run(ctx context.Context, state multistep.StateBag) multistep.StepAction {
 	var (
 		ui   = state.Get("ui").(packersdk.Ui)
-		conn = state.Get("osc").(*OscClient)
+		conn = state.Get("osc").(*Client)
 	)
 
 	if !s.AssociatePublicIpAddress {
@@ -55,7 +55,7 @@ func (s *StepPublicIp) Cleanup(state multistep.StateBag) {
 	}
 
 	var (
-		conn = state.Get("osc").(*OscClient)
+		conn = state.Get("osc").(*Client)
 		ui   = state.Get("ui").(packersdk.Ui)
 	)
 

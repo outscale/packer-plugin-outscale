@@ -7,7 +7,7 @@ import (
 	"github.com/hashicorp/packer-plugin-sdk/multistep"
 	packersdk "github.com/hashicorp/packer-plugin-sdk/packer"
 	"github.com/hashicorp/packer-plugin-sdk/template/interpolate"
-	oscgo "github.com/outscale/osc-sdk-go/v3/pkg/osc"
+	oscgo "github.com/outscale/osc-sdk-go/services/osc/v3"
 )
 
 type (
@@ -50,7 +50,7 @@ func (t TagMap) OSCTags(
 	return oscTags, nil
 }
 
-func CreateOSCTags(ctx context.Context, conn *OscClient, resourceID string, ui packersdk.Ui, tags OSCTags) error {
+func CreateOSCTags(ctx context.Context, conn *Client, resourceID string, ui packersdk.Ui, tags OSCTags) error {
 	tags.Report(ui)
 	request := oscgo.CreateTagsRequest{
 		ResourceIds: []string{resourceID},

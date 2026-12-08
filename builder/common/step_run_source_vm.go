@@ -9,7 +9,7 @@ import (
 	"os"
 	"reflect"
 
-	oscgo "github.com/outscale/osc-sdk-go/v3/pkg/osc"
+	oscgo "github.com/outscale/osc-sdk-go/services/osc/v3"
 
 	"github.com/hashicorp/packer-plugin-sdk/communicator"
 	"github.com/hashicorp/packer-plugin-sdk/multistep"
@@ -46,7 +46,7 @@ type StepRunSourceVm struct {
 }
 
 func (s *StepRunSourceVm) Run(ctx context.Context, state multistep.StateBag) multistep.StepAction {
-	oscconn := state.Get("osc").(*OscClient)
+	oscconn := state.Get("osc").(*Client)
 	securityGroupIds := state.Get("securityGroupIds").([]string)
 	ui := state.Get("ui").(packersdk.Ui)
 
@@ -79,7 +79,8 @@ func (s *StepRunSourceVm) Run(ctx context.Context, state multistep.StateBag) mul
 		state.Put("error", fmt.Errorf(
 			"the provided source OMI has an invalid root device type.\n"+
 				"Expected '%s', got '%s'",
-			s.ExpectedRootDevice, image.RootDeviceType))
+			s.ExpectedRootDevice, image.RootDeviceType,
+		))
 		return multistep.ActionHalt
 	}
 
@@ -289,7 +290,7 @@ func (s *StepRunSourceVm) Run(ctx context.Context, state multistep.StateBag) mul
 }
 
 func (s *StepRunSourceVm) Cleanup(state multistep.StateBag) {
-	oscconn := state.Get("osc").(*OscClient)
+	oscconn := state.Get("osc").(*Client)
 	ui := state.Get("ui").(packersdk.Ui)
 	ctx := context.Background()
 

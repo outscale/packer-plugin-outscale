@@ -6,7 +6,7 @@ import (
 
 	"github.com/hashicorp/packer-plugin-sdk/multistep"
 
-	oscgo "github.com/outscale/osc-sdk-go/v3/pkg/osc"
+	oscgo "github.com/outscale/osc-sdk-go/services/osc/v3"
 	"github.com/outscale/packer-plugin-outscale/builder/common"
 )
 
@@ -32,7 +32,7 @@ func TestUpdateOmi(t *testing.T) {
 		t.Fatalf("error setting osc client %s", err.Error())
 	}
 	config := state.Get("accessConfig").(*common.AccessConfig)
-	client := state.Get("osc").(*common.OscClient)
+	client := state.Get("osc").(*common.Client)
 
 	stepSourceOMIInfo := mostRecentOmiFilterStep()
 	imageAction := stepSourceOMIInfo.Run(t.Context(), state)

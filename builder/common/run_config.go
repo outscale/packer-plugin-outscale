@@ -16,7 +16,7 @@ import (
 	"github.com/hashicorp/packer-plugin-sdk/template/config"
 	"github.com/hashicorp/packer-plugin-sdk/template/interpolate"
 	"github.com/hashicorp/packer-plugin-sdk/uuid"
-	oscgo "github.com/outscale/osc-sdk-go/v3/pkg/osc"
+	oscgo "github.com/outscale/osc-sdk-go/services/osc/v3"
 )
 
 // ShutDown behavior possible
@@ -175,7 +175,8 @@ func (c *RunConfig) Prepare(ctx *interpolate.Context) []error {
 
 	if c.BlockDurationMinutes%60 != 0 {
 		errs = append(errs, errors.New(
-			"block_duration_minutes must be multiple of 60"))
+			"block_duration_minutes must be multiple of 60",
+		))
 	}
 
 	if c.UserData != "" && c.UserDataFile != "" {

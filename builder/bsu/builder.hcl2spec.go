@@ -4,7 +4,7 @@ package bsu
 
 import (
 	"github.com/hashicorp/hcl/v2/hcldec"
-	"github.com/outscale/osc-sdk-go/v3/pkg/osc"
+	osc "github.com/outscale/osc-sdk-go/services/osc/v3"
 	"github.com/outscale/packer-plugin-outscale/builder/common"
 	"github.com/zclconf/go-cty/cty"
 )

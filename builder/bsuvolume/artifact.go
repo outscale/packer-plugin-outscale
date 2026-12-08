@@ -9,7 +9,7 @@ import (
 
 	packersdk "github.com/hashicorp/packer-plugin-sdk/packer"
 	registryimage "github.com/hashicorp/packer-plugin-sdk/packer/registry/image"
-	oscgo "github.com/outscale/osc-sdk-go/v3/pkg/osc"
+	oscgo "github.com/outscale/osc-sdk-go/services/osc/v3"
 	osccommon "github.com/outscale/packer-plugin-outscale/builder/common"
 )
 
@@ -31,7 +31,7 @@ type Artifact struct {
 	BuilderIdValue string
 
 	// Client connection for performing API stuff.
-	Conn *osccommon.OscClient
+	Conn *osccommon.Client
 
 	// StateData should store data such as GeneratedData
 	// to be shared with post-processors
@@ -87,7 +87,7 @@ func (a *Artifact) Destroy() error {
 			input := oscgo.DeleteVolumeRequest{
 				VolumeId: volumeID,
 			}
-			oscClient := *(a.Conn)
+			oscClient := *a.Conn
 			_, err := oscClient.DeleteVolume(context.Background(), input)
 			if err != nil {
 				errors = append(errors, err)

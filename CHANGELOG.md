@@ -38,6 +38,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 ### 🌱 Others
 - (nothing yet)
 
+## [1.6.2] - 2026-12-08
+
+### 🛠️ Changed / Refactoring
+* 🔒️ security: sanitize logs by @ryohkhn in https://github.com/outscale/packer-plugin-outscale/pull/291
+### 🐛 Fixed
+* 🐛 fix(bsusurrogate): do not wait for vm termination by @ryohkhn in https://github.com/outscale/packer-plugin-outscale/pull/289
+### 📦 Dependency updates
+* ⬆️ deps(gomod): update module github.com/hashicorp/packer-plugin-sdk to v0.6.14 by @Open-Source-Bot in https://github.com/outscale/packer-plugin-outscale/pull/286
+* ⬆ deps: bump to sdk-go@v3.0.0-rc.8 by @ryohkhn in https://github.com/outscale/packer-plugin-outscale/pull/292
+
 ## [1.6.1] - 2026-07-15
 
 ## 📦 Dependency updates

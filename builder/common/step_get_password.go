@@ -15,7 +15,7 @@ import (
 	"github.com/hashicorp/packer-plugin-sdk/multistep"
 	packersdk "github.com/hashicorp/packer-plugin-sdk/packer"
 	"github.com/outscale/goutils/sdk/ptr"
-	oscgo "github.com/outscale/osc-sdk-go/v3/pkg/osc"
+	oscgo "github.com/outscale/osc-sdk-go/services/osc/v3"
 )
 
 // StepGetPassword reads the password from a Windows server and sets it
@@ -51,7 +51,8 @@ func (s *StepGetPassword) Run(ctx context.Context, state multistep.StateBag) mul
 		ui.Say("Waiting for auto-generated password for vm...")
 		ui.Say(
 			"It is normal for this process to take up to 15 minutes,\n" +
-				"but it usually takes around 5. Please wait.")
+				"but it usually takes around 5. Please wait.",
+		)
 		password, err = s.waitForPassword(ctx, state, cancel)
 		waitDone <- true
 	}()
@@ -106,7 +107,7 @@ func (s *StepGetPassword) waitForPassword(
 	state multistep.StateBag,
 	cancel <-chan struct{},
 ) (string, error) {
-	oscconn := state.Get("osc").(*OscClient)
+	oscconn := state.Get("osc").(*Client)
 	vm := state.Get("vm").(oscgo.Vm)
 	privateKey := s.Comm.SSHPrivateKey
 
@@ -129,7 +130,8 @@ func (s *StepGetPassword) waitForPassword(
 
 		if passwordData := ptr.From(resp.AdminPassword); passwordData != "" {
 			decryptedPassword, err := decryptPasswordDataWithPrivateKey(
-				passwordData, privateKey)
+				passwordData, privateKey,
+			)
 			if err != nil {
 				err := fmt.Errorf("error decrypting auto-generated vm password: %w", err)
 				return "", err

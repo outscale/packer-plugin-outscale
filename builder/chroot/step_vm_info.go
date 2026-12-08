@@ -10,7 +10,7 @@ import (
 	packersdk "github.com/hashicorp/packer-plugin-sdk/packer"
 	"github.com/outscale/goutils/sdk/metadata"
 	"github.com/outscale/goutils/sdk/ptr"
-	oscgo "github.com/outscale/osc-sdk-go/v3/pkg/osc"
+	oscgo "github.com/outscale/osc-sdk-go/services/osc/v3"
 	osccommon "github.com/outscale/packer-plugin-outscale/builder/common"
 )
 
@@ -18,7 +18,7 @@ import (
 type StepVmInfo struct{}
 
 func (s *StepVmInfo) Run(ctx context.Context, state multistep.StateBag) multistep.StepAction {
-	oscconn := state.Get("osc").(*osccommon.OscClient)
+	oscconn := state.Get("osc").(*osccommon.Client)
 	// session := state.Get("clientConfig").(*session.Session)
 	ui := state.Get("ui").(packersdk.Ui)
 

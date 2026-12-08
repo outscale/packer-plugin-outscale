@@ -10,7 +10,7 @@ import (
 	"github.com/hashicorp/packer-plugin-sdk/multistep"
 	packersdk "github.com/hashicorp/packer-plugin-sdk/packer"
 	"github.com/outscale/goutils/sdk/ptr"
-	oscgo "github.com/outscale/osc-sdk-go/v3/pkg/osc"
+	oscgo "github.com/outscale/osc-sdk-go/services/osc/v3"
 )
 
 // StepNetworkInfo queries OUTSCALE for information about
@@ -36,8 +36,8 @@ type subnetsOscSort []oscgo.Subnet
 func (a subnetsOscSort) Len() int      { return len(a) }
 func (a subnetsOscSort) Swap(i, j int) { a[i], a[j] = a[j], a[i] }
 func (a subnetsOscSort) Less(i, j int) bool {
-	availableIpCount := (a[i].AvailableIpsCount)
-	availableIpsCount := (a[j].AvailableIpsCount)
+	availableIpCount := a[i].AvailableIpsCount
+	availableIpsCount := a[j].AvailableIpsCount
 	return availableIpCount < availableIpsCount
 }
 
@@ -50,7 +50,7 @@ func mostFreeOscSubnet(subnets []oscgo.Subnet) oscgo.Subnet {
 
 // Run ...
 func (s *StepNetworkInfo) Run(ctx context.Context, state multistep.StateBag) multistep.StepAction {
-	oscconn := state.Get("osc").(*OscClient)
+	oscconn := state.Get("osc").(*Client)
 	ui := state.Get("ui").(packersdk.Ui)
 
 	// NET

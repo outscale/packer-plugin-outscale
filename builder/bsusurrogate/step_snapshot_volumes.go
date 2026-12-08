@@ -9,7 +9,7 @@ import (
 	"github.com/hashicorp/packer-plugin-sdk/multistep"
 	packersdk "github.com/hashicorp/packer-plugin-sdk/packer"
 	"github.com/outscale/goutils/sdk/ptr"
-	oscgo "github.com/outscale/osc-sdk-go/v3/pkg/osc"
+	oscgo "github.com/outscale/osc-sdk-go/services/osc/v3"
 	osccommon "github.com/outscale/packer-plugin-outscale/builder/common"
 )
 
@@ -28,7 +28,7 @@ func (s *StepSnapshotVolumes) snapshotVolume(
 	deviceName string,
 	state multistep.StateBag,
 ) error {
-	oscconn := state.Get("osc").(*osccommon.OscClient)
+	oscconn := state.Get("osc").(*osccommon.Client)
 	ui := state.Get("ui").(packersdk.Ui)
 	vm := state.Get("vm").(oscgo.Vm)
 
@@ -96,7 +96,7 @@ func (s *StepSnapshotVolumes) Cleanup(state multistep.StateBag) {
 	_, halted := state.GetOk(multistep.StateHalted)
 
 	if cancelled || halted {
-		oscconn := state.Get("osc").(*osccommon.OscClient)
+		oscconn := state.Get("osc").(*osccommon.Client)
 		ui := state.Get("ui").(packersdk.Ui)
 		ui.Say("Removing snapshots since we cancelled or halted...")
 		for _, snapshotID := range s.snapshotIds {

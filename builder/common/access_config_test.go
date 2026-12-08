@@ -22,6 +22,9 @@ func TestAccessconfigConfigPriority(t *testing.T) {
 		SecretKey: "config-sk",
 		RawRegion: "config-region",
 	}
+	if errs := c.Prepare(nil); len(errs) != 0 {
+		t.Fatalf("Prepare: %v", errs)
+	}
 
 	p, err := c.NewProfile()
 	if err != nil {
@@ -40,19 +43,29 @@ func TestAccessconfigConfigPriority(t *testing.T) {
 
 func TestAccessconfigProfilePriority(t *testing.T) {
 	configPath := filepath.Join(t.TempDir(), "config.json")
+
 	cf := profile.ConfigFile{
-		Path: configPath,
-		Profiles: map[string]profile.Profile{
-			"default": {
-				AccessKey: "default-ak",
-				SecretKey: "default-sk",
-			},
-			"test": {
-				AccessKey: "file-ak",
-				SecretKey: "file-sk",
-			},
-		},
+		FilePath: &configPath,
 	}
+
+	err := cf.AddProfile(profile.Profile{
+		Name:      "default",
+		AccessKey: "default-ak",
+		SecretKey: "default-sk",
+	})
+	if err != nil {
+		t.Fatalf("add default profile: %v", err)
+	}
+
+	err = cf.AddProfile(profile.Profile{
+		Name:      "test",
+		AccessKey: "file-ak",
+		SecretKey: "file-sk",
+	})
+	if err != nil {
+		t.Fatalf("add test profile: %v", err)
+	}
+
 	if err := cf.Save(); err != nil {
 		t.Fatalf("save config: %v", err)
 	}
@@ -65,7 +78,12 @@ func TestAccessconfigProfilePriority(t *testing.T) {
 	t.Setenv("OUTSCALE_SECRETKEYID", "deprecated-sk")
 	t.Setenv("OUTSCALE_REGION", "deprecated-region")
 
-	c := &common.AccessConfig{ProfileName: "test"}
+	c := &common.AccessConfig{
+		ProfileName: "test",
+	}
+	if errs := c.Prepare(nil); len(errs) != 0 {
+		t.Fatalf("Prepare: %v", errs)
+	}
 
 	p, err := c.NewProfile()
 	if err != nil {
@@ -91,6 +109,9 @@ func TestAccessconfigEnvPriority(t *testing.T) {
 	t.Setenv("OUTSCALE_REGION", "deprecated-region")
 
 	c := &common.AccessConfig{}
+	if errs := c.Prepare(nil); len(errs) != 0 {
+		t.Fatalf("Prepare: %v", errs)
+	}
 
 	p, err := c.NewProfile()
 	if err != nil {
@@ -135,6 +156,9 @@ func TestAccessconfigDeprecatedEnv(t *testing.T) {
 	t.Setenv("OUTSCALE_REGION", "deprecated-region")
 
 	c := &common.AccessConfig{}
+	if errs := c.Prepare(nil); len(errs) != 0 {
+		t.Fatalf("Prepare: %v", errs)
+	}
 
 	p, err := c.NewProfile()
 	if err != nil {

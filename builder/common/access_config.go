@@ -4,12 +4,16 @@ import (
 	"errors"
 	"fmt"
 	"log"
+	"maps"
 	"os"
+	"slices"
+	"strings"
+	"text/tabwriter"
 
 	"github.com/hashicorp/packer-plugin-sdk/template/config"
 	"github.com/hashicorp/packer-plugin-sdk/template/interpolate"
+	"github.com/outscale/osc-sdk-go/services/osc/v3"
 	"github.com/outscale/osc-sdk-go/v3/pkg/options"
-	oscgo "github.com/outscale/osc-sdk-go/v3/pkg/osc"
 	"github.com/outscale/osc-sdk-go/v3/pkg/profile"
 )
 
@@ -17,7 +21,7 @@ import (
 type AccessConfig struct {
 	AccessKey             string         `mapstructure:"access_key"`
 	CustomEndpointOAPI    string         `mapstructure:"custom_endpoint_oapi"`
-	InsecureSkipTLSVerify bool           `mapstructure:"insecure_skip_tls_verify"`
+	InsecureSkipTLSVerify config.Trilean `mapstructure:"insecure_skip_tls_verify"`
 	MFACode               string         `mapstructure:"mfa_code"`
 	ProfileName           string         `mapstructure:"profile"`
 	RawRegion             string         `mapstructure:"region"`
@@ -29,91 +33,101 @@ type AccessConfig struct {
 	Sanitize              config.Trilean `mapstructure:"sanitize"`
 }
 
-type OscClient struct {
-	*oscgo.Client
+type Client struct {
+	*osc.Client
 }
 
 func (c *AccessConfig) GetRegion() string {
 	return c.RawRegion
 }
 
-func fromDeprecatedEnv() profile.Option {
-	return func(p *profile.Profile) error {
-		logDeprecation := func(deprecatedVar, replacementVar string) {
-			log.Printf("%s environment variable is deprecated and support will be dropped in the next major version, use the %s environment variable instead", deprecatedVar, replacementVar)
-		}
-
-		if ak, ok := os.LookupEnv("OUTSCALE_ACCESSKEYID"); ok {
-			p.AccessKey = ak
-			logDeprecation("OUTSCALE_ACCESSKEYID", "OSC_ACCESS_KEY")
-		}
-		if sk, ok := os.LookupEnv("OUTSCALE_SECRETKEYID"); ok {
-			p.SecretKey = sk
-			logDeprecation("OUTSCALE_SECRETKEYID", "OSC_SECRET_KEY")
-		}
-		if cert, ok := os.LookupEnv("OUTSCALE_X509CERT"); ok {
-			p.X509ClientCert = cert
-			logDeprecation("OUTSCALE_X509CERT", "OSC_X509_CLIENT_CERT")
-		}
-		if key, ok := os.LookupEnv("OUTSCALE_X509KEY"); ok {
-			p.X509ClientKey = key
-			logDeprecation("OUTSCALE_X509KEY", "OSC_X509_CLIENT_KEY")
-		}
-		if region, ok := os.LookupEnv("OUTSCALE_REGION"); ok {
-			p.Region = region
-			logDeprecation("OUTSCALE_REGION", "OSC_REGION")
-		}
-		if endpoint, ok := os.LookupEnv("OUTSCALE_OAPI_URL"); ok {
-			p.Endpoints.API = endpoint
-			logDeprecation("OUTSCALE_OAPI_URL", "OSC_ENDPOINT_API")
-		}
-
-		return nil
-	}
-}
-
-func fromConfig(c *AccessConfig) profile.Option {
-	return func(profile *profile.Profile) error {
-		profile.Protocol = "https"
-		profile.TlsSkipVerify = c.InsecureSkipTLSVerify
-		profile.Region = c.RawRegion
-		profile.AccessKey = c.AccessKey
-		profile.SecretKey = c.SecretKey
-		profile.X509ClientCert = c.X509certPath
-		profile.X509ClientKey = c.X509keyPath
-		profile.Endpoints.API = c.CustomEndpointOAPI
-
-		return nil
-	}
-}
-
 func (c *AccessConfig) NewProfile() (*profile.Profile, error) {
-	opts := []profile.Option{fromConfig(c), profile.MergeWith(profile.FromEnv()), profile.MergeWith(fromDeprecatedEnv())}
+	opts := profile.Options{
+		Overrides: profile.Fields{
+			AccessKey:      c.AccessKey,
+			SecretKey:      c.SecretKey,
+			Region:         c.RawRegion,
+			TlsSkipVerify:  c.InsecureSkipTLSVerify.ToBoolPointer(),
+			X509ClientCert: c.X509certPath,
+			X509ClientKey:  c.X509keyPath,
+			Endpoints:      map[profile.OscService]string{profile.OscServiceApi: c.CustomEndpointOAPI},
+		},
+	}
 	if c.ProfileName != "" {
-		opts = []profile.Option{fromConfig(c), profile.MergeWith(profile.FromFile(c.ProfileName, "")), profile.MergeWith(profile.FromEnv()), profile.MergeWith(fromDeprecatedEnv())}
+		opts.ProfileName = &c.ProfileName
 	}
 
-	return profile.New(opts...)
+	configure := func(target *profile.Options) error {
+		*target = opts
+		return nil
+	}
+
+	var explanation profile.Explanation
+	sdkProfile, err := profile.NewWith(configure, profile.ExplainTo(&explanation))
+	if err != nil {
+		return nil, err
+	}
+
+	var message strings.Builder
+	fmt.Fprintf(&message, "\nProfile explanation for %s client:\n", profile.OscServiceApi)
+
+	table := tabwriter.NewWriter(&message, 0, 0, 2, ' ', 0)
+	fmt.Fprintln(table, "\t\tFIELD\tSOURCE") //nolint:errcheck
+	for _, field := range slices.Sorted(maps.Keys(explanation.Sources)) {
+		fmt.Fprintf(table, "\t\t%s\t%s\n", field, explanation.Sources[field]) //nolint:errcheck
+	}
+	_ = table.Flush()
+
+	fmt.Fprintf(&message, "Profile name:\t%q\n", sdkProfile.Name)
+	if explanation.File != nil {
+		fmt.Fprintf(&message, "Config file:\t%q\n", *explanation.File)
+	}
+	log.Print(message.String())
+
+	return sdkProfile, nil
 }
 
-func (c *AccessConfig) NewOSCClient() (*OscClient, error) {
+func (c *AccessConfig) NewOSCClient() (*Client, error) {
 	profile, err := c.NewProfile()
 	if err != nil {
 		return nil, fmt.Errorf("new profile: %w", err)
 	}
 
-	client, err := oscgo.NewClient(profile, options.WithLogging(newLogger(c.Sanitize.True())))
+	client, err := osc.NewClient(profile, options.WithLogging(newLogger(c.Sanitize.True())))
 	if err != nil {
 		return nil, fmt.Errorf("new client: %w", err)
 	}
 
-	return &OscClient{
+	return &Client{
 		Client: client,
 	}, nil
 }
 
 func (c *AccessConfig) Prepare(ctx *interpolate.Context) []error {
 	var errs []error
+
+	useDeprecatedEnv := func(deprecatedVar, replacementVar string) {
+		if os.Getenv(replacementVar) != "" {
+			return
+		}
+		value := os.Getenv(deprecatedVar)
+		if value == "" {
+			return
+		}
+
+		err := os.Setenv(replacementVar, value)
+		if err != nil {
+			errs = append(errs, err)
+		}
+		log.Printf("%s environment variable is deprecated and support will be dropped in the next major version, use the %s environment variable instead", deprecatedVar, replacementVar)
+	}
+
+	useDeprecatedEnv("OUTSCALE_ACCESSKEYID", "OSC_ACCESS_KEY")
+	useDeprecatedEnv("OUTSCALE_SECRETKEYID", "OSC_SECRET_KEY")
+	useDeprecatedEnv("OUTSCALE_REGION", "OSC_REGION")
+	useDeprecatedEnv("OUTSCALE_X509CERT", "OSC_X509_CLIENT_CERT")
+	useDeprecatedEnv("OUTSCALE_X509KEY", "OSC_X509_CLIENT_KEY")
+	useDeprecatedEnv("OUTSCALE_OAPI_URL", "OSC_ENDPOINT_API")
 
 	if c.SkipMetadataApiCheck {
 		log.Println("(WARN) skip_metadata_api_check ignored.")

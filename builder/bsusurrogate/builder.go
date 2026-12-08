@@ -113,7 +113,7 @@ func (b *Builder) Run(
 	ui packersdk.Ui,
 	hook packersdk.Hook,
 ) (packersdk.Artifact, error) {
-	var oscConn *osccommon.OscClient
+	var oscConn *osccommon.Client
 	var err error
 
 	if oscConn, err = b.config.NewOSCClient(); err != nil {
@@ -198,7 +198,8 @@ func (b *Builder) Run(
 			Host: osccommon.SSHHost(
 				ctx,
 				oscConn,
-				b.config.SSHInterface),
+				b.config.SSHInterface,
+			),
 			SSHConfig: b.config.Comm.SSHConfigFunc(),
 		},
 		&commonsteps.StepProvision{},

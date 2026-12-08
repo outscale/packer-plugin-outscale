@@ -7,7 +7,7 @@ import (
 	"slices"
 
 	"github.com/hashicorp/packer-plugin-sdk/template/interpolate"
-	oscgo "github.com/outscale/osc-sdk-go/v3/pkg/osc"
+	oscgo "github.com/outscale/osc-sdk-go/services/osc/v3"
 )
 
 // OMIConfig is for common configuration related to creating OMIs.
@@ -45,7 +45,7 @@ func (c *OMIConfig) Prepare(accessConfig *AccessConfig, ctx *interpolate.Context
 	if len(c.OMIBootModes) > 0 {
 		bootModesSupported := []oscgo.BootMode{"legacy", "uefi"}
 		for _, booModeValue := range c.OMIBootModes {
-			bootMode := (oscgo.BootMode)(booModeValue)
+			bootMode := oscgo.BootMode(booModeValue)
 			if !slices.Contains(bootModesSupported, bootMode) {
 				errs = append(
 					errs,
@@ -105,7 +105,7 @@ func (c *OMIConfig) GetBootModes() *[]oscgo.BootMode {
 	bootModes := make([]oscgo.BootMode, 0)
 	if len(c.OMIBootModes) > 0 {
 		for _, bootModeValue := range c.OMIBootModes {
-			bootModes = append(bootModes, (oscgo.BootMode)(bootModeValue))
+			bootModes = append(bootModes, oscgo.BootMode(bootModeValue))
 		}
 	}
 	return &bootModes

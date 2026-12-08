@@ -7,35 +7,35 @@ import (
 	"slices"
 
 	"github.com/outscale/goutils/sdk/ptr"
-	oscgo "github.com/outscale/osc-sdk-go/v3/pkg/osc"
+	oscgo "github.com/outscale/osc-sdk-go/services/osc/v3"
 	"github.com/outscale/packer-plugin-outscale/builder/common/retry"
 )
 
-func WaitUntilForOscVmRunning(ctx context.Context, conn *OscClient, vmID string) error {
+func WaitUntilForOscVmRunning(ctx context.Context, conn *Client, vmID string) error {
 	return waitForState(waitUntilOscVmStateFunc(ctx, conn, vmID), oscgo.VmStateRunning)
 }
 
-func waitUntilOscVmDeleted(ctx context.Context, conn *OscClient, vmID string) error {
+func waitUntilOscVmDeleted(ctx context.Context, conn *Client, vmID string) error {
 	return waitForState(waitUntilOscVmStateFunc(ctx, conn, vmID), oscgo.VmStateTerminated)
 }
 
-func waitUntilOscVmStopped(ctx context.Context, conn *OscClient, vmID string) error {
+func waitUntilOscVmStopped(ctx context.Context, conn *Client, vmID string) error {
 	return waitForState(waitUntilOscVmStateFunc(ctx, conn, vmID), oscgo.VmStateStopped)
 }
 
-func WaitUntilOscSnapshotCompleted(ctx context.Context, conn *OscClient, id string) error {
+func WaitUntilOscSnapshotCompleted(ctx context.Context, conn *Client, id string) error {
 	return waitForState(waitUntilOscSnapshotStateFunc(ctx, conn, id), oscgo.SnapshotStateCompleted, oscgo.SnapshotStateError)
 }
 
-func WaitUntilOscImageAvailable(ctx context.Context, conn *OscClient, imageID string) error {
+func WaitUntilOscImageAvailable(ctx context.Context, conn *Client, imageID string) error {
 	return waitForState(waitUntilOscImageStateFunc(ctx, conn, imageID), oscgo.ImageStateAvailable, oscgo.ImageStateFailed)
 }
 
-func WaitUntilOscVolumeAvailable(ctx context.Context, conn *OscClient, volumeID string) error {
+func WaitUntilOscVolumeAvailable(ctx context.Context, conn *Client, volumeID string) error {
 	return waitForState(volumeOscWaitFunc(ctx, conn, volumeID), oscgo.VolumeStateAvailable)
 }
 
-func WaitUntilOscVolumeIsLinked(ctx context.Context, conn *OscClient, volumeID string) error {
+func WaitUntilOscVolumeIsLinked(ctx context.Context, conn *Client, volumeID string) error {
 	return waitForState(
 		waitUntilOscVolumeLinkedStateFunc(ctx, conn, volumeID),
 		oscgo.VolumeStateInUse,
@@ -43,7 +43,7 @@ func WaitUntilOscVolumeIsLinked(ctx context.Context, conn *OscClient, volumeID s
 	)
 }
 
-func WaitUntilOscVolumeIsUnlinked(ctx context.Context, conn *OscClient, volumeID string) error {
+func WaitUntilOscVolumeIsUnlinked(ctx context.Context, conn *Client, volumeID string) error {
 	return waitForState(
 		waitUntilOscVolumeUnLinkedStateFunc(ctx, conn, volumeID),
 		oscgo.VolumeStateAvailable,
@@ -51,7 +51,7 @@ func WaitUntilOscVolumeIsUnlinked(ctx context.Context, conn *OscClient, volumeID
 	)
 }
 
-func WaitUntilOscSnapshotDone(ctx context.Context, conn *OscClient, snapshotID string) error {
+func WaitUntilOscSnapshotDone(ctx context.Context, conn *Client, snapshotID string) error {
 	return waitForState(
 		waitUntilOscSnapshotDoneStateFunc(ctx, conn, snapshotID),
 		oscgo.SnapshotStateCompleted,
@@ -75,7 +75,7 @@ func waitForState[T ~string](refresh func() (T, error), target T, failStates ...
 	})
 }
 
-func waitUntilOscVmStateFunc(ctx context.Context, conn *OscClient, id string) func() (oscgo.VmState, error) {
+func waitUntilOscVmStateFunc(ctx context.Context, conn *Client, id string) func() (oscgo.VmState, error) {
 	return func() (oscgo.VmState, error) {
 		log.Printf("[DEBUG] Retrieving state for VM with id %s", id)
 		resp, err := conn.ReadVms(ctx, oscgo.ReadVmsRequest{
@@ -96,7 +96,7 @@ func waitUntilOscVmStateFunc(ctx context.Context, conn *OscClient, id string) fu
 	}
 }
 
-func waitUntilOscVolumeLinkedStateFunc(ctx context.Context, conn *OscClient, id string) func() (oscgo.VolumeState, error) {
+func waitUntilOscVolumeLinkedStateFunc(ctx context.Context, conn *Client, id string) func() (oscgo.VolumeState, error) {
 	return func() (oscgo.VolumeState, error) {
 		log.Printf("[DEBUG] Check if volume with id %s exists", id)
 		resp, err := conn.ReadVolumes(ctx, oscgo.ReadVolumesRequest{
@@ -125,7 +125,7 @@ func waitUntilOscVolumeLinkedStateFunc(ctx context.Context, conn *OscClient, id 
 	}
 }
 
-func waitUntilOscVolumeUnLinkedStateFunc(ctx context.Context, conn *OscClient, id string) func() (oscgo.VolumeState, error) {
+func waitUntilOscVolumeUnLinkedStateFunc(ctx context.Context, conn *Client, id string) func() (oscgo.VolumeState, error) {
 	return func() (oscgo.VolumeState, error) {
 		log.Printf("[DEBUG] Check if volume with id %s exists", id)
 		request := oscgo.ReadVolumesRequest{
@@ -145,7 +145,7 @@ func waitUntilOscVolumeUnLinkedStateFunc(ctx context.Context, conn *OscClient, i
 	}
 }
 
-func waitUntilOscSnapshotStateFunc(ctx context.Context, conn *OscClient, id string) func() (oscgo.SnapshotState, error) {
+func waitUntilOscSnapshotStateFunc(ctx context.Context, conn *Client, id string) func() (oscgo.SnapshotState, error) {
 	return func() (oscgo.SnapshotState, error) {
 		log.Printf("[DEBUG] Check if Snapshot with id %s exists", id)
 		resp, err := conn.ReadSnapshots(ctx, oscgo.ReadSnapshotsRequest{
@@ -164,7 +164,7 @@ func waitUntilOscSnapshotStateFunc(ctx context.Context, conn *OscClient, id stri
 	}
 }
 
-func waitUntilOscImageStateFunc(ctx context.Context, conn *OscClient, id string) func() (oscgo.ImageState, error) {
+func waitUntilOscImageStateFunc(ctx context.Context, conn *Client, id string) func() (oscgo.ImageState, error) {
 	return func() (oscgo.ImageState, error) {
 		log.Printf("[DEBUG] Check if Image with id %s exists", id)
 		filterReq := oscgo.ReadImagesRequest{
@@ -186,7 +186,7 @@ func waitUntilOscImageStateFunc(ctx context.Context, conn *OscClient, id string)
 
 func waitUntilOscSnapshotDoneStateFunc(
 	ctx context.Context,
-	conn *OscClient,
+	conn *Client,
 	id string,
 ) func() (oscgo.SnapshotState, error) {
 	return func() (oscgo.SnapshotState, error) {
@@ -207,7 +207,7 @@ func waitUntilOscSnapshotDoneStateFunc(
 	}
 }
 
-func volumeOscWaitFunc(ctx context.Context, conn *OscClient, id string) func() (oscgo.VolumeState, error) {
+func volumeOscWaitFunc(ctx context.Context, conn *Client, id string) func() (oscgo.VolumeState, error) {
 	return func() (oscgo.VolumeState, error) {
 		log.Printf("[DEBUG] Check if volume with id %s exists", id)
 		resp, err := conn.ReadVolumes(ctx, oscgo.ReadVolumesRequest{

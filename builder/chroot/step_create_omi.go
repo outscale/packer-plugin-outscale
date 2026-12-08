@@ -7,7 +7,7 @@ import (
 	"github.com/hashicorp/packer-plugin-sdk/multistep"
 	packersdk "github.com/hashicorp/packer-plugin-sdk/packer"
 	"github.com/outscale/goutils/sdk/ptr"
-	oscgo "github.com/outscale/osc-sdk-go/v3/pkg/osc"
+	oscgo "github.com/outscale/osc-sdk-go/services/osc/v3"
 	osccommon "github.com/outscale/packer-plugin-outscale/builder/common"
 )
 
@@ -21,7 +21,7 @@ type StepCreateOMI struct {
 
 func (s *StepCreateOMI) Run(ctx context.Context, state multistep.StateBag) multistep.StepAction {
 	config := state.Get("config").(*Config)
-	osconn := state.Get("osc").(*(osccommon.OscClient))
+	osconn := state.Get("osc").(*osccommon.Client)
 	snapshotId := state.Get("snapshot_id").(string)
 	ui := state.Get("ui").(packersdk.Ui)
 

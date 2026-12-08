@@ -10,7 +10,7 @@ import (
 	"github.com/hashicorp/packer-plugin-sdk/multistep"
 	packersdk "github.com/hashicorp/packer-plugin-sdk/packer"
 	"github.com/outscale/goutils/sdk/ptr"
-	oscgo "github.com/outscale/osc-sdk-go/v3/pkg/osc"
+	oscgo "github.com/outscale/osc-sdk-go/services/osc/v3"
 )
 
 type StepKeyPair struct {
@@ -53,7 +53,7 @@ func (s *StepKeyPair) Run(ctx context.Context, state multistep.StateBag) multist
 		return multistep.ActionContinue
 	}
 
-	conn := state.Get("osc").(*OscClient)
+	conn := state.Get("osc").(*Client)
 
 	ui.Say("Creating temporary keypair: " + s.Comm.SSHTemporaryKeyPairName)
 
@@ -122,7 +122,7 @@ func (s *StepKeyPair) Cleanup(state multistep.StateBag) {
 	}
 
 	var (
-		conn = state.Get("osc").(*OscClient)
+		conn = state.Get("osc").(*Client)
 		ui   = state.Get("ui").(packersdk.Ui)
 	)
 
@@ -141,7 +141,8 @@ func (s *StepKeyPair) Cleanup(state multistep.StateBag) {
 	if s.Debug {
 		if err := os.Remove(s.DebugKeyPath); err != nil {
 			ui.Error(fmt.Sprintf(
-				"Error removing debug key '%s': %s", s.DebugKeyPath, err.Error()))
+				"Error removing debug key '%s': %s", s.DebugKeyPath, err.Error(),
+			))
 		}
 	}
 }

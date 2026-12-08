@@ -4,7 +4,7 @@ import (
 	"log"
 	"strconv"
 
-	oscgo "github.com/outscale/osc-sdk-go/v3/pkg/osc"
+	oscgo "github.com/outscale/osc-sdk-go/services/osc/v3"
 )
 
 func buildOscNetFilters(input map[string]string) oscgo.FiltersNet {

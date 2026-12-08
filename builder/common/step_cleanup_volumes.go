@@ -7,7 +7,7 @@ import (
 	"github.com/hashicorp/packer-plugin-sdk/multistep"
 	packersdk "github.com/hashicorp/packer-plugin-sdk/packer"
 	"github.com/outscale/goutils/sdk/ptr"
-	oscgo "github.com/outscale/osc-sdk-go/v3/pkg/osc"
+	oscgo "github.com/outscale/osc-sdk-go/services/osc/v3"
 )
 
 // StepCleanupVolumes cleans up any orphaned volumes that were not designated to
@@ -26,7 +26,7 @@ func (s *StepCleanupVolumes) Run(_ context.Context, state multistep.StateBag) mu
 // Cleanup ...
 func (s *StepCleanupVolumes) Cleanup(state multistep.StateBag) {
 	ctx := context.Background()
-	oscconn := state.Get("osc").(*OscClient)
+	oscconn := state.Get("osc").(*Client)
 	vmRaw := state.Get("vm")
 	var vm oscgo.Vm
 	if vmRaw != nil {

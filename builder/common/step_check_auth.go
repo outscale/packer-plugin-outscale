@@ -16,7 +16,7 @@ var checkCredentials = auth.CheckCredentials
 
 func (s *StepCheckAuth) Run(ctx context.Context, state multistep.StateBag) multistep.StepAction {
 	ui := state.Get("ui").(packersdk.Ui)
-	conn := state.Get("osc").(*OscClient)
+	conn := state.Get("osc").(*Client)
 
 	ui.Say("Validating configured credentials")
 

@@ -3,7 +3,7 @@ package common
 import (
 	"github.com/hashicorp/packer-plugin-sdk/multistep"
 	"github.com/outscale/goutils/sdk/ptr"
-	oscgo "github.com/outscale/osc-sdk-go/v3/pkg/osc"
+	oscgo "github.com/outscale/osc-sdk-go/services/osc/v3"
 )
 
 type BuildInfoTemplate struct {

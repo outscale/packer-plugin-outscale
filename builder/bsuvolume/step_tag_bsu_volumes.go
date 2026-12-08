@@ -7,7 +7,7 @@ import (
 	"github.com/hashicorp/packer-plugin-sdk/multistep"
 	packersdk "github.com/hashicorp/packer-plugin-sdk/packer"
 	"github.com/hashicorp/packer-plugin-sdk/template/interpolate"
-	oscgo "github.com/outscale/osc-sdk-go/v3/pkg/osc"
+	oscgo "github.com/outscale/osc-sdk-go/services/osc/v3"
 	osccommon "github.com/outscale/packer-plugin-outscale/builder/common"
 )
 
@@ -21,7 +21,7 @@ func (s *stepTagBSUVolumes) Run(
 	ctx context.Context,
 	state multistep.StateBag,
 ) multistep.StepAction {
-	oscconn := state.Get("osc").(*osccommon.OscClient)
+	oscconn := state.Get("osc").(*osccommon.Client)
 	vm := state.Get("vm").(oscgo.Vm)
 	ui := state.Get("ui").(packersdk.Ui)
 
@@ -31,7 +31,8 @@ func (s *stepTagBSUVolumes) Run(
 			if configVolumeMapping.DeviceName == instanceBlockDevices.DeviceName {
 				volumes[s.RawRegion] = append(
 					volumes[s.RawRegion],
-					instanceBlockDevices.Bsu.VolumeId)
+					instanceBlockDevices.Bsu.VolumeId,
+				)
 			}
 		}
 	}

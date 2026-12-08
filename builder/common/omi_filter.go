@@ -7,7 +7,7 @@ import (
 	"fmt"
 
 	"github.com/outscale/goutils/sdk/ptr"
-	oscgo "github.com/outscale/osc-sdk-go/v3/pkg/osc"
+	oscgo "github.com/outscale/osc-sdk-go/services/osc/v3"
 )
 
 func (d *OmiFilterOptions) GetOwners() []*string {
@@ -21,7 +21,7 @@ func (d *OmiFilterOptions) GetOwners() []*string {
 
 func (d *OmiFilterOptions) GetFilteredImage(
 	params oscgo.ReadImagesRequest,
-	oscconn *OscClient,
+	oscconn *Client,
 ) (*oscgo.Image, error) {
 	ctx := context.Background()
 

@@ -9,7 +9,7 @@ import (
 	"github.com/hashicorp/packer-plugin-sdk/multistep"
 	packersdk "github.com/hashicorp/packer-plugin-sdk/packer"
 	"github.com/outscale/goutils/sdk/ptr"
-	oscgo "github.com/outscale/osc-sdk-go/v3/pkg/osc"
+	oscgo "github.com/outscale/osc-sdk-go/services/osc/v3"
 	osccommon "github.com/outscale/packer-plugin-outscale/builder/common"
 )
 
@@ -23,7 +23,7 @@ type StepCopySourceOMI struct {
 }
 
 func (s *StepCopySourceOMI) Run(ctx context.Context, state multistep.StateBag) multistep.StepAction {
-	client := state.Get("osc").(*osccommon.OscClient)
+	client := state.Get("osc").(*osccommon.Client)
 	ui := state.Get("ui").(packersdk.Ui)
 	sourceImage := state.Get("source_image").(oscgo.Image)
 
@@ -100,7 +100,7 @@ func (s *StepCopySourceOMI) CleanupFunc(state multistep.StateBag) error {
 		return nil
 	}
 
-	client := state.Get("osc").(*osccommon.OscClient)
+	client := state.Get("osc").(*osccommon.Client)
 	ui := state.Get("ui").(packersdk.Ui)
 
 	resp, err := client.ReadImages(context.Background(), oscgo.ReadImagesRequest{

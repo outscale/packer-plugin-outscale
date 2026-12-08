@@ -136,7 +136,8 @@ func (b *Builder) Prepare(raws ...any) ([]string, []string, error) {
 	for _, mounts := range b.config.ChrootMounts {
 		if len(mounts) != 3 {
 			errs = packersdk.MultiErrorAppend(
-				errs, errors.New("each chroot_mounts entry should be three elements"))
+				errs, errors.New("each chroot_mounts entry should be three elements"),
+			)
 			break
 		}
 	}
@@ -150,24 +151,29 @@ func (b *Builder) Prepare(raws ...any) ([]string, []string, error) {
 		}
 		if b.config.RootVolumeSize == 0 {
 			errs = packersdk.MultiErrorAppend(
-				errs, errors.New("root_volume_size is required with from_scratch"))
+				errs, errors.New("root_volume_size is required with from_scratch"),
+			)
 		}
 		if len(b.config.PreMountCommands) == 0 {
 			errs = packersdk.MultiErrorAppend(
-				errs, errors.New("pre_mount_commands is required with from_scratch"))
+				errs, errors.New("pre_mount_commands is required with from_scratch"),
+			)
 		}
 		if b.config.RootDeviceName == "" {
 			errs = packersdk.MultiErrorAppend(
-				errs, errors.New("root_device_name is required with from_scratch"))
+				errs, errors.New("root_device_name is required with from_scratch"),
+			)
 		}
 		if len(b.config.OMIMappings) == 0 {
 			errs = packersdk.MultiErrorAppend(
-				errs, errors.New("omi_block_device_mappings is required with from_scratch"))
+				errs, errors.New("omi_block_device_mappings is required with from_scratch"),
+			)
 		}
 	} else {
 		if b.config.SourceOMI == "" && b.config.SourceOMIFilter.Empty() {
 			errs = packersdk.MultiErrorAppend(
-				errs, errors.New("source_omi or source_omi_filter is required"))
+				errs, errors.New("source_omi or source_omi_filter is required"),
+			)
 		}
 		if len(b.config.OMIMappings) != 0 {
 			warns = append(warns, "omi_block_device_mappings are unused when from_scratch is false")
@@ -193,7 +199,7 @@ func (b *Builder) Run(
 		return nil, errors.New("the outscale-chroot builder only works on Linux environments")
 	}
 
-	var oscConn *osccommon.OscClient
+	var oscConn *osccommon.Client
 	var err error
 	if oscConn, err = b.config.NewOSCClient(); err != nil {
 		return nil, err
@@ -224,7 +230,8 @@ func (b *Builder) Run(
 	}
 
 	if !b.config.FromScratch {
-		steps = append(steps,
+		steps = append(
+			steps,
 			&osccommon.StepSourceOMIInfo{
 				SourceOmi:  b.config.SourceOMI,
 				OmiFilters: b.config.SourceOMIFilter,
@@ -235,7 +242,8 @@ func (b *Builder) Run(
 		)
 	}
 
-	steps = append(steps,
+	steps = append(
+		steps,
 		&StepFlock{},
 		&StepPrepareDevice{},
 		&StepCreateVolume{

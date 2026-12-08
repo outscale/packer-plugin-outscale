@@ -11,7 +11,7 @@ import (
 	"github.com/hashicorp/packer-plugin-sdk/multistep"
 	packersdk "github.com/hashicorp/packer-plugin-sdk/packer"
 	"github.com/outscale/goutils/sdk/ptr"
-	oscgo "github.com/outscale/osc-sdk-go/v3/pkg/osc"
+	oscgo "github.com/outscale/osc-sdk-go/services/osc/v3"
 )
 
 // StepSourceOMIInfo extracts critical information from the source OMI
@@ -49,7 +49,7 @@ func (s *StepSourceOMIInfo) Run(
 	ctx context.Context,
 	state multistep.StateBag,
 ) multistep.StepAction {
-	oscconn := state.Get("osc").(*OscClient)
+	oscconn := state.Get("osc").(*Client)
 	ui := state.Get("ui").(packersdk.Ui)
 
 	params := oscgo.ReadImagesRequest{

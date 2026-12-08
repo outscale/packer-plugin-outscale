@@ -12,7 +12,7 @@ require (
 	github.com/outscale/goutils/sdk v0.0.12
 	github.com/outscale/osc-sdk-go/services/osc/v3 v3.0.0-rc.8
 	github.com/outscale/osc-sdk-go/v3 v3.0.0-rc.8
-	github.com/zclconf/go-cty v1.19.0
+	github.com/zclconf/go-cty v1.20.0
 	golang.org/x/sys v0.50.0
 )
 

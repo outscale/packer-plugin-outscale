@@ -2,7 +2,7 @@ module github.com/outscale/packer-plugin-outscale
 
 go 1.27.0
 
-toolchain go1.27.4
+toolchain go1.27.5
 
 require (
 	github.com/hashicorp/go-multierror v1.1.1

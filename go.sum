@@ -375,10 +375,14 @@ github.com/outscale/osc-sdk-go/services/osc/v3 v3.0.0-rc.7.0.20261207145825-8036
 github.com/outscale/osc-sdk-go/services/osc/v3 v3.0.0-rc.7.0.20261207145825-80363270d080/go.mod h1:urTgNmvHUGq0BAe3XuEaY4qnr2ZEnzZYXByqPZJVnZw=
 github.com/outscale/osc-sdk-go/services/osc/v3 v3.0.0-rc.8 h1:uuYyYqHnjFwyWq1GEW4jVTMEOJapYSv0Jz/KajCRKfw=
 github.com/outscale/osc-sdk-go/services/osc/v3 v3.0.0-rc.8/go.mod h1:7w5kpWGeyLXGye6tFk6/lZldjhX+H3SJiirpEe2PpP8=
+github.com/outscale/osc-sdk-go/services/osc/v3 v3.0.0 h1:gVxPN/GBZ7tILoVKAEF1jhkCO3EdZcbJ1+NQx1IjWBg=
+github.com/outscale/osc-sdk-go/services/osc/v3 v3.0.0/go.mod h1:jmutlNK3MaWpCqn/S0FsT5sr28MbGT/FKrZgmlGFzhc=
 github.com/outscale/osc-sdk-go/v3 v3.0.0-rc.7.0.20261207145825-80363270d080 h1:WxOzNPqUQRTL8QPOkvv7GLcp3ETLefa8dml3/b0O2dk=
 github.com/outscale/osc-sdk-go/v3 v3.0.0-rc.7.0.20261207145825-80363270d080/go.mod h1:pj1u3jXdTR/umlxa/8zqchPTBuDMtLZ30cn7GWmgp6Q=
 github.com/outscale/osc-sdk-go/v3 v3.0.0-rc.8 h1:/+u2T8WcTYGZsyq3QxJJBz6Vr9cRIignuoWYT7gd6NU=
 github.com/outscale/osc-sdk-go/v3 v3.0.0-rc.8/go.mod h1:pj1u3jXdTR/umlxa/8zqchPTBuDMtLZ30cn7GWmgp6Q=
+github.com/outscale/osc-sdk-go/v3 v3.0.0 h1:nforLP73JMscMxbQCHnp7C5d/1ufqftst9CLfLJ+ryA=
+github.com/outscale/osc-sdk-go/v3 v3.0.0/go.mod h1:pj1u3jXdTR/umlxa/8zqchPTBuDMtLZ30cn7GWmgp6Q=
 github.com/packer-community/winrmcp v0.0.0-20221126162354-6e900dd2c68f h1:sWm3fnjG6kxvDuGiQf46Io5xCTj3QJfNJIeICJ4g1kw=
 github.com/packer-community/winrmcp v0.0.0-20221126162354-6e900dd2c68f/go.mod h1:f6Izs6JvFTdnRbziASagjZ2vmf55NSIkC/weStxCHqk=
 github.com/pascaldekloe/goe v0.0.0-20180627143212-57f6aae5913c/go.mod h1:lzWF7FIEvWOWxwDKqyGYQf6ZUaNfKdP144TG7ZOy1lc=

@@ -6,7 +6,7 @@ toolchain go1.27.4
 
 require (
 	github.com/hashicorp/go-multierror v1.1.1
-	github.com/hashicorp/hcl/v2 v2.25.0
+	github.com/hashicorp/hcl/v2 v2.26.0
 	github.com/hashicorp/packer-plugin-sdk v0.6.14
 	github.com/mitchellh/mapstructure v1.5.0
 	github.com/outscale/goutils/sdk v0.0.12
